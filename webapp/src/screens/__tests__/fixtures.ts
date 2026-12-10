@@ -1,0 +1,75 @@
+import { vi, type Mock } from "vitest";
+import type { ApiClient } from "@/api/client";
+import type { Me, PublicConfig } from "@/api/types";
+import { createTranslator } from "@/i18n";
+
+export const config: PublicConfig = {
+  brand: {
+    name: "acnet.uz",
+    short_name: "acnet",
+    root_domain: "acnet.uz",
+    site_url: "https://acnet.uz",
+    app_url: "https://app.acnet.uz",
+    mx_host: "mx.acnet.uz",
+    bot_username: "acnetuz_bot",
+    support_email: "legal@acnet.uz",
+    legal_email: "legal@acnet.uz",
+    colors: { navy: "#14213D", parchment: "#F7F3EA", gold: "#B08D57" },
+    fonts: { heading: "Libertinus Serif", body: "Inter" },
+  },
+  languages: ["uz", "ru", "en", "kaa", "tg", "kk", "ky"],
+  default_language: "uz",
+  providers: {
+    emis: { enabled: true, title: "EMIS" },
+    kundalik: { enabled: true, title: "Kundalik" },
+    hemis: { enabled: true, title: "HEMIS" },
+  },
+  limits: {
+    inbound_max_bytes: 20_000_000,
+    outbound_max_bytes: 20_000_000,
+    outbound_max_files: 10,
+    custom_mailboxes_per_user: 5,
+  },
+};
+
+export const me: Me = {
+  id: "u1",
+  telegram_id: 42,
+  locale: "en",
+  verified: true,
+  provider: "emis",
+  original_name: { first: "Ali", last: "Karimov" },
+  display_name: { first: "Ali", last: "Karimov" },
+  institution: { id: "i1", name: "School 200", provider: "emis", status: "active", domain: "200maktab.acnet.uz" },
+};
+
+export const t = createTranslator("en");
+
+export type MockApi = ApiClient & Record<keyof ApiClient, Mock>;
+
+/** Every ApiClient method is a vi.fn resolving to `undefined` unless overridden. */
+export function makeApi(overrides: Partial<Record<keyof ApiClient, unknown>> = {}): MockApi {
+  const base: Record<string, unknown> = {
+    getConfig: vi.fn(),
+    getLegal: vi.fn(),
+    getMe: vi.fn(),
+    patchMe: vi.fn(),
+    getProviders: vi.fn(),
+    verify: vi.fn(),
+    getMailboxes: vi.fn(async () => []),
+    createMailbox: vi.fn(),
+    deleteMailbox: vi.fn(),
+    getTransfers: vi.fn(async () => []),
+    respondTransfer: vi.fn(),
+    getOutbound: vi.fn(async () => []),
+    sendOutbound: vi.fn(),
+    getDomains: vi.fn(async () => []),
+    addDomain: vi.fn(),
+    checkDomain: vi.fn(),
+    ...overrides,
+  };
+  for (const [key, value] of Object.entries(base)) {
+    if (typeof value === "function" && !vi.isMockFunction(value)) base[key] = vi.fn(value as (...args: unknown[]) => unknown);
+  }
+  return base as unknown as MockApi;
+}
