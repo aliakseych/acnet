@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import Home from "../views/Home.astro";
+import Faq from "../views/Faq.astro";
+import CustomDomain from "../views/CustomDomain.astro";
+import SelfHost from "../views/SelfHost.astro";
+import Legal from "../views/Legal.astro";
+import { t, languages, defaultLang, type Lang } from "../i18n";
+
+// One dynamic route generates every language × page combination.
+export function getStaticPaths() {
+  const pages = ["", "faq", "custom-domain", "self-hosting", "legal/tos", "legal/privacy"];
+  return languages.flatMap((lang) =>
+    pages.map((page) => {
+      const segments = [...(lang === defaultLang ? [] : [lang]), ...(page ? [page] : [])];
+      return {
+        params: { path: segments.length ? segments.join("/") : undefined },
+        props: { lang: lang as Lang, page },
+      };
+    }),
+  );
+}
+
+const { lang, page } = Astro.props;
+const titles: Record<string, string> = {
+  "": t(lang, "meta.title"),
+  faq: `${t(lang, "nav.faq")} — ${t(lang, "meta.title")}`,
+  "custom-domain": `${t(lang, "nav.domain")} — ${t(lang, "meta.title")}`,
+  "self-hosting": `${t(lang, "nav.selfhost")} — ${t(lang, "meta.title")}`,
+  "legal/tos": `${t(lang, "legal.tos")} — ${t(lang, "meta.title")}`,
+  "legal/privacy": `${t(lang, "legal.privacy")} — ${t(lang, "meta.title")}`,
+};
+---
+<Base lang={lang} page={page} title={titles[page]} description={t(lang, "meta.description")}>
+  {page === "" && <Home lang={lang} />}
+  {page === "faq" && <Faq lang={lang} />}
+  {page === "custom-domain" && <CustomDomain lang={lang} />}
+  {page === "self-hosting" && <SelfHost lang={lang} />}
+  {page === "legal/tos" && <Legal lang={lang} doc="tos" />}
+  {page === "legal/privacy" && <Legal lang={lang} doc="privacy" />}
+</Base>

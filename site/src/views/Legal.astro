@@ -1,0 +1,24 @@
+---
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { marked } from "marked";
+import { t, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  doc: "tos" | "privacy";
+}
+const { lang, doc } = Astro.props;
+// Legal sources live at the repo root (`legal/`); builds run from site/. LEGAL_DIR overrides.
+const file = resolve(process.env.LEGAL_DIR ?? resolve(process.cwd(), "../legal"), `${doc}.${lang}.md`);
+const titleKey = doc === "tos" ? "legal.tos" : "legal.privacy";
+const html = existsSync(file) ? String(marked.parse(readFileSync(file, "utf8"), { async: false })) : null;
+---
+<article class="legal mx-auto max-w-3xl px-5 py-16">
+  <h1 class="text-3xl font-semibold break-words hyphens-auto sm:text-4xl">{t(lang, titleKey)}</h1>
+  {html ? (
+    <div class="prose-legal mt-8 leading-relaxed" set:html={html} />
+  ) : (
+    <p class="mt-8 rounded-lg border border-navy/15 bg-white/60 p-4 text-muted">{t(lang, "legal.missing")}</p>
+  )}
+</article>
