@@ -1,0 +1,34 @@
+[project]
+name = "acnet"
+version = "0.1.0"
+description = "acnet.uz backend"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3",
+    "aiosmtpd>=1.4.6",
+    "aiosmtplib>=5.1.3",
+    "dkimpy>=1.1.8",
+    "dnspython>=2.9.2",
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.4",
+    "pymongo>=4.10",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+]
