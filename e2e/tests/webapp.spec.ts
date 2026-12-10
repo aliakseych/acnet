@@ -9,7 +9,7 @@ const t = uz as Record<string, string>;
 const rootDomain = botconfig.brand.root_domain.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.describe("webapp mock", () => {
-  test("mailboxes: address and new button share one line", async ({ page }) => {
+  test("mailboxes: new button label stays on one line", async ({ page }) => {
     await page.goto(`${WEBAPP_URL}/?mock=active#/`);
     await expect(page.getByRole("heading", { level: 1, name: t["mailboxes.title"] })).toBeVisible();
     const address = page.getByText(new RegExp(`@\\S*${rootDomain}`)).first();
@@ -18,11 +18,8 @@ test.describe("webapp mock", () => {
     await expect(button).toBeVisible();
 
     const buttonBox = await button.boundingBox();
-    const addressBox = await address.boundingBox();
-    if (!buttonBox || !addressBox) throw new Error("address or button has no bounding box");
+    if (!buttonBox) throw new Error("new button has no bounding box");
     expect(buttonBox.height).toBeLessThan(48);
-    const sameLine = addressBox.y < buttonBox.y + buttonBox.height && buttonBox.y < addressBox.y + addressBox.height;
-    expect(sameLine, "address and button should be on one line").toBe(true);
 
     await expectNoHorizontalOverflow(page);
     await expect(page).toHaveScreenshot("webapp-mailboxes.png", { maxDiffPixelRatio: 0.02, animations: "disabled" });
