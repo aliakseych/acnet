@@ -1,0 +1,76 @@
+name: acnet
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    # No published ports: MongoDB stays on the private compose network.
+
+  backend:
+    image: ghcr.io/aliakseych/acnet-backend:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-acnet}
+      CONFIG_PATH: config/botconfig.json
+      LEGAL_DIR: legal
+      SMTP_LISTEN_PORT: "25"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "25:25"     # inbound SMTP (MX)
+      - "8000:8000" # HTTP API and Telegram webhook, reached through Caddy
+    volumes:
+      - ./secrets:/run/secrets:ro   # DKIM private key lives here, see DKIM_PRIVATE_KEY_PATH
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/config', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  webapp:
+    image: ghcr.io/aliakseych/acnet-webapp:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  site:
+    image: ghcr.io/aliakseych/acnet-site:latest
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - webapp
+      - site
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  mongo-data:
+  caddy-data:
+  caddy-config:
