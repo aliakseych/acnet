@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}} banner</title>
+<style>
+{{FONT_FACE}}
+html, body { margin: 0; padding: 0; overflow: hidden; }
+body { width: 1280px; height: 400px; background: {{NAVY}}; position: relative; font-family: '{{BODY_FONT}}', sans-serif; color: {{PARCHMENT}}; }
+.frame { position: absolute; inset: 22px; border: 2px solid {{GOLD}}; opacity: 0.45; border-radius: 6px; }
+.emblem { position: absolute; left: 110px; top: 40px; width: 320px; height: 320px; }
+.emblem svg { width: 320px; height: 320px; display: block; }
+.text { position: absolute; left: 500px; top: 0; height: 400px; width: 716px; display: flex; flex-direction: column; justify-content: center; }
+h1 { margin: 0; font-family: '{{HEADING_FONT}}', serif; font-weight: 700; font-size: 136px; line-height: 1; letter-spacing: -0.5px; color: {{PARCHMENT}}; }
+.rule { width: 560px; height: 3px; background: {{GOLD}}; margin: 26px 0 26px 4px; }
+.uz { margin: 0; font-size: 31px; font-weight: 400; line-height: 1.35; color: {{PARCHMENT}}; }
+.en { margin: 12px 0 0; font-size: 24px; font-weight: 400; line-height: 1.35; color: {{GOLD}}; }
+</style>
+</head>
+<body>
+<div class="frame"></div>
+<div class="emblem"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">{{EMBLEM}}</svg></div>
+<div class="text">
+  <h1>{{NAME}}</h1>
+  <div class="rule"></div>
+  <p class="uz">{{SHORT_UZ}}</p>
+  <p class="en">{{SHORT_EN}}</p>
+</div>
+</body>
+</html>
