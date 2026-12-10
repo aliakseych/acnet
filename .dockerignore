@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.astro
+**/.venv
+**/.pytest_cache
+**/__pycache__
+**/.env
+temp-*
+.git
+brand/renders
+misc

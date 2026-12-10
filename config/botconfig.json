@@ -1,0 +1,70 @@
+{
+  "brand": {
+    "name": "acnet.uz",
+    "short_name": "acnet",
+    "root_domain": "acnet.uz",
+    "site_url": "https://acnet.uz",
+    "app_url": "https://app.acnet.uz",
+    "mx_host": "mx.acnet.uz",
+    "bot_username": "acnetuz_bot",
+    "support_email": "legal@acnet.uz",
+    "legal_email": "legal@acnet.uz",
+    "github_url": "https://github.com/aliakseych/acnet",
+    "icon": "/brand/icon.png",
+    "banner": "/brand/banner.png",
+    "og_image": "/brand/og.png",
+    "bot_photo": "assets/bot-photo.png",
+    "fonts": { "heading": "Libertinus Serif", "body": "Inter" },
+    "colors": {
+      "navy": "#14213D",
+      "ink": "#1F2A44",
+      "parchment": "#F7F3EA",
+      "gold": "#B08D57",
+      "burgundy": "#7A1F2B",
+      "muted": "#6B7280"
+    }
+  },
+  "bot": {
+    "name": {
+      "uz": "acnet.uz — ta'lim pochtasi",
+      "ru": "acnet.uz — почта для учебных заведений",
+      "en": "acnet.uz — institutional email",
+      "kaa": "acnet.uz — bilim pochtası",
+      "tg": "acnet.uz — почтаи таълимӣ",
+      "kk": "acnet.uz — білім поштасы",
+      "ky": "acnet.uz — билим почтасы"
+    },
+    "short_description": {
+      "uz": "Maktab va universitetlar uchun bepul pochta. Xatlar shu yerga keladi.",
+      "ru": "Бесплатная почта для школ и вузов. Письма приходят сюда.",
+      "en": "Free email for schools and universities. Letters arrive right here.",
+      "kaa": "Mektep hám universitetler ushın biypul pochta. Xatlar usı jerge keledi.",
+      "tg": "Почтаи ройгон барои мактабҳо ва донишгоҳҳо. Мактубҳо ба ин ҷо меоянд.",
+      "kk": "Мектептер мен университеттерге тегін пошта. Хаттар осында келеді.",
+      "ky": "Мектептер жана университеттер үчүн акысыз почта. Каттар ушул жерге келет."
+    },
+    "description": {
+      "uz": "acnet.uz o'quvchilar va talabalarga muassasa nomidagi bepul pochta manzilini beradi. Kundalik, EMIS yoki HEMIS orqali bir marta tasdiqlang — xatlar Telegramga keladi.",
+      "ru": "acnet.uz даёт ученикам и студентам бесплатный адрес на домене их учебного заведения. Подтвердите один раз через Kundalik, EMIS или HEMIS — письма приходят в Telegram.",
+      "en": "acnet.uz gives students a free address on their institution's domain. Verify once with Kundalik, EMIS or HEMIS — letters arrive in Telegram.",
+      "kaa": "acnet.uz oqıwshılar hám studentlerge oqıw ornı domeninde biypul pochta mánzilin beredi. Kundalik, EMIS yamasa HEMIS arqalı bir ret tastıyıqlań — xatlar Telegramǵa keledi.",
+      "tg": "acnet.uz ба хонандагон ва донишҷӯён суроғаи ройгон дар домени муассисаашон медиҳад. Як бор тавассути Kundalik, EMIS ё HEMIS тасдиқ кунед — мактубҳо ба Telegram меоянд.",
+      "kk": "acnet.uz оқушылар мен студенттерге оқу орнының доменінде тегін пошта мекенжайын береді. Kundalik, EMIS немесе HEMIS арқылы бір рет растаңыз — хаттар Telegram-ға келеді.",
+      "ky": "acnet.uz окуучуларга жана студенттерге окуу жайынын доменинде акысыз почта дарегин берет. Kundalik, EMIS же HEMIS аркылуу бир жолу ырастаңыз — каттар Telegramга келет."
+    }
+  },
+  "languages": ["uz", "ru", "en", "kaa", "tg", "kk", "ky"],
+  "default_language": "uz",
+  "providers": {
+    "emis": { "enabled": true, "title": "EMIS" },
+    "kundalik": { "enabled": true, "title": "Kundalik / eMaktab" },
+    "hemis": { "enabled": true, "title": "HEMIS" }
+  },
+  "reserved_slugs": ["www", "app", "api", "mx", "mail", "admin", "smtp", "imap", "status"],
+  "limits": {
+    "inbound_max_bytes": 20000000,
+    "outbound_max_bytes": 20000000,
+    "outbound_max_files": 10,
+    "custom_mailboxes_per_user": 5
+  }
+}

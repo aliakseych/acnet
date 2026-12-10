@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      MONGO_URL: mongodb://localhost:27017
+      MONGO_DB: acnet_test
+      CONFIG_PATH: config/botconfig.json
+      LEGAL_DIR: legal
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install
+        working-directory: backend
+        run: uv sync --locked
+      - name: Test
+        working-directory: backend
+        run: uv run pytest
+
+  webapp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+      - name: Install
+        working-directory: webapp
+        run: bun install --frozen-lockfile
+      - name: Test
+        working-directory: webapp
+        run: bun test
+      - name: Build
+        working-directory: webapp
+        run: bun run build
+
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+      - name: Install
+        working-directory: site
+        run: bun install --frozen-lockfile
+      - name: Test
+        working-directory: site
+        run: bun test
+      - name: Build
+        working-directory: site
+        run: bun run build
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+      - name: Install webapp
+        working-directory: webapp
+        run: bun install --frozen-lockfile
+      - name: Install site
+        working-directory: site
+        run: bun install --frozen-lockfile
+      - name: Install e2e
+        working-directory: e2e
+        run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        working-directory: e2e
+        run: bunx playwright install --with-deps chromium
+      - name: Test
+        working-directory: e2e
+        env:
+          CI: "true"
+        run: bunx playwright test
+      - name: Upload results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-results
+          path: |
+            e2e/test-results
+            e2e/__screenshots__
+            e2e/playwright-report
+          if-no-files-found: ignore
